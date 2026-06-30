@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PX Creative OS — How It Works</title>
+<style>
+  :root{
+    --ink:#0f1115; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f8fa;
+    --brand:#5b5bd6; --brand2:#8b5cf6; --accent:#0ea5a4; --warn:#f59e0b;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:48px 28px 80px}
+  header.hero{
+    text-align:center; padding:40px 24px 8px;
+  }
+  .kicker{
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--brand); background:#efeffd;
+    padding:6px 14px; border-radius:999px; margin-bottom:18px;
+  }
+  h1{font-size:40px; line-height:1.1; letter-spacing:-.02em; margin-bottom:14px}
+  .sub{font-size:18px; color:var(--muted); max-width:660px; margin:0 auto}
+  .stat-row{
+    display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin:34px 0 8px;
+  }
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 22px; min-width:150px; text-align:center;
+    box-shadow:0 1px 2px rgba(16,17,21,.04);
+  }
+  .stat .n{font-size:28px; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .stat .l{font-size:12.5px; color:var(--muted); margin-top:4px; font-weight:600}
+
+  section{margin-top:56px}
+  h2{font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:22px; text-align:center}
+
+  /* Pipeline flow */
+  .flow{display:flex; flex-direction:column; gap:14px}
+  .step{
+    display:flex; align-items:stretch; gap:18px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:20px 22px;
+    box-shadow:0 1px 2px rgba(16,17,21,.04); position:relative;
+  }
+  .step .num{
+    flex:0 0 46px; height:46px; width:46px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:18px; color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+  }
+  .step.s0 .num{background:linear-gradient(135deg,#64748b,#94a3b8)}
+  .step.s4 .num{background:linear-gradient(135deg,var(--accent),#22c55e)}
+  .step.s5 .num{background:linear-gradient(135deg,var(--warn),#fb923c)}
+  .step .body{flex:1}
+  .step h3{font-size:18px; margin-bottom:4px; letter-spacing:-.01em}
+  .step .what{color:var(--muted); font-size:14.5px}
+  .step .io{
+    margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; font-size:12px;
+  }
+  .step .detail{
+    margin-top:13px; padding-top:13px; border-top:1px dashed var(--line);
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .step .drow{display:flex; gap:12px; font-size:13px; line-height:1.5; align-items:baseline}
+  .step .dk{
+    flex:0 0 86px; font-size:10.5px; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--brand); padding-top:2px;
+  }
+  .step .dk.alt{color:var(--accent)}
+  .step .dv{flex:1; color:#374151}
+  @media (max-width:680px){
+    .step .drow{flex-direction:column; gap:2px}
+    .step .dk{flex-basis:auto}
+  }
+  .pill{padding:4px 11px; border-radius:999px; font-weight:600; border:1px solid var(--line)}
+  .pill.in{background:#f1f5f9; color:#475569}
+  .pill.out{background:#ecfdf5; color:#047857; border-color:#bbf7d0}
+  .pill.tool{background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe}
+  .saved{
+    position:absolute; top:18px; right:20px;
+    font-size:12.5px; font-weight:700; color:#b45309;
+    background:#fffbeb; border:1px solid #fde68a; border-radius:999px;
+    padding:5px 12px; white-space:nowrap;
+  }
+  @media (max-width:680px){ .saved{position:static; display:inline-block; margin-top:10px} }
+  .connector{
+    height:14px; width:2px; background:var(--line); margin:0 auto;
+    margin-left:44px;
+  }
+
+  /* Value cards */
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px}
+  .vcard{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:22px; box-shadow:0 1px 2px rgba(16,17,21,.04);
+  }
+  .vcard .ic{font-size:22px; margin-bottom:10px}
+  .vcard h4{font-size:16px; margin-bottom:6px}
+  .vcard p{font-size:14px; color:var(--muted)}
+  .vcard a.link{
+    display:inline-flex; align-items:center; gap:6px; margin-top:14px;
+    font-size:13.5px; font-weight:700; color:var(--brand);
+    text-decoration:none;
+  }
+  .vcard a.link:hover{text-decoration:underline}
+  .vcard .url{
+    display:block; margin-top:8px; font-size:11.5px; color:var(--muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all;
+  }
+  .vcard .intnote{
+    display:inline-flex; align-items:center; gap:7px; margin-top:14px;
+    font-size:12.5px; font-weight:600; color:#b45309;
+    background:#fffbeb; border:1px solid #fde68a; border-radius:10px;
+    padding:8px 12px; line-height:1.4;
+  }
+  .vcard ul.fmt{list-style:none; margin-top:12px; display:flex; flex-wrap:wrap; gap:6px}
+  .vcard ul.fmt li{
+    font-size:12px; font-weight:600; color:#475569; background:#f1f5f9;
+    border:1px solid var(--line); border-radius:999px; padding:3px 11px;
+  }
+  .vcard .soon{
+    display:inline-block; margin-bottom:10px; font-size:10.5px; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--brand);
+    background:#efeffd; border-radius:999px; padding:3px 10px;
+  }
+
+  /* Before / after */
+  .ba{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .ba .col{border-radius:16px; padding:24px; border:1px solid var(--line)}
+  .ba .before{background:#fff7ed; border-color:#fed7aa}
+  .ba .after{background:#ecfdf5; border-color:#bbf7d0}
+  .ba h4{font-size:14px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px}
+  .ba .before h4{color:#c2410c}
+  .ba .after h4{color:#047857}
+  .ba ul{list-style:none}
+  .ba li{padding:7px 0 7px 26px; position:relative; font-size:14.5px}
+  .ba .before li::before{content:"✕"; position:absolute; left:0; color:#ea580c; font-weight:700}
+  .ba .after li::before{content:"✓"; position:absolute; left:0; color:#059669; font-weight:700}
+
+  /* Time saved */
+  .savings{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:26px; box-shadow:0 1px 2px rgba(16,17,21,.04);
+  }
+  .savetable{width:100%; border-collapse:collapse; font-size:14.5px}
+  .savetable th{
+    text-align:left; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); padding:0 0 12px; border-bottom:1px solid var(--line);
+  }
+  .savetable td{padding:11px 0; border-bottom:1px solid #f1f2f4}
+  .savetable .r{text-align:right; font-weight:700; color:#b45309}
+  .savetable tfoot td{border-bottom:none; padding-top:14px; font-size:16px}
+  .savetable tfoot .r{color:var(--brand); font-size:18px}
+  .bignum{
+    display:flex; flex-wrap:wrap; gap:14px; margin-top:24px; justify-content:center;
+  }
+  .bn-item{
+    flex:1; min-width:160px; text-align:center; padding:20px 16px; border-radius:14px;
+    background:linear-gradient(135deg,#f5f3ff,#eef2ff); border:1px solid #e0e7ff;
+  }
+  .bn{font-size:30px; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .bn-l{font-size:13px; color:var(--muted); font-weight:600; margin-top:4px}
+  .note{text-align:center; font-size:12.5px; color:var(--muted); margin-top:16px; font-style:italic}
+
+  footer{margin-top:60px; text-align:center; color:var(--muted); font-size:13px;
+    border-top:1px solid var(--line); padding-top:24px}
+  .tag{font-weight:700; color:var(--ink)}
+  @media (max-width:680px){
+    h1{font-size:30px}
+    .ba{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">PX Creative OS · System 3</span>
+    <h1>One command turns ad performance<br>into a week of creative work</h1>
+    <p class="sub">An AI-driven system that reads what's working in our clients' ad accounts and automatically produces the briefs, scripts, and tasks our creative team needs — every week, on autopilot.</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="n">~46 hrs</div><div class="l">Saved / wk, all clients</div></div>
+      <div class="stat"><div class="n">12</div><div class="l">Clients served per run</div></div>
+      <div class="stat"><div class="n">~$2</div><div class="l">AI cost per weekly cycle</div></div>
+      <div class="stat"><div class="n">40+</div><div class="l">Tasks created per run</div></div>
+      <div class="stat"><div class="n">~10 min</div><div class="l">Operator time</div></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>The Pipeline — 6 Stages, Start to Finish</h2>
+    <div class="flow">
+
+      <div class="step s0">
+        <div class="num">0</div>
+        <div class="body">
+          <h3>Sync Clients</h3>
+          <div class="what">Reads each client's profile (brand, audience, offer, KPIs) from their Google Drive folder, so the system always uses the latest direction without touching code.</div>
+          <div class="io">
+            <span class="pill tool">Google Drive</span>
+            <span class="pill out">→ Up-to-date client list</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Pulls in</span><span class="dv">Each client's <b>Client Profile sheet</b> (brand identity, colors, fonts, logo, target audience, offer, core promise, pain points, proof points, landing pages, brand do's and don'ts, prohibited words, Meta account and funnel events), an <b>Angles &amp; Insights</b> tab (a running record of the winning angles the system will log automatically, kept separate from our manual ad tracker and currently being populated), and the client's real <b>sales call transcripts</b>, read in full today, from their Drive folder.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">A clean, structured profile per client, refreshed from Drive every run. Supports multiple profiles per brand (e.g. Zippi Auto, Restaurant, Medical).</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="connector"></div>
+
+      <div class="step s1">
+        <div class="num">1</div>
+        <div class="body">
+          <h3>Pull Performance Data</h3>
+          <div class="what">Pulls the last 7 days of ad results from Meta for every client — spend, leads, cost per result — and identifies each account's top-performing ads.</div>
+          <div class="io">
+            <span class="pill tool">Meta Ads API</span>
+            <span class="pill in">7-day window</span>
+            <span class="pill out">→ Winning ads + metrics</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Pulls in</span><span class="dv">The Meta ad account from the client's profile, filtered by their campaign and the funnel events they've defined (top, mid, and bottom of funnel), over a rolling 7-day window. Reads spend, leads/results, and cost per result for every ad.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">A ranked list of each account's top-performing ads with their metrics, which becomes the raw material for the week's concept ideas.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="connector"></div>
+
+      <div class="step s2">
+        <div class="num">2</div>
+        <div class="body">
+          <h3>AI Newsletter + Concept Ideas</h3>
+          <div class="what">AI writes a plain-English performance newsletter into each client's Google Doc, then recommends new creative concepts — typically 3 iterations on winners plus 2 fresh ideas.</div>
+          <div class="io">
+            <span class="pill tool">Claude AI</span>
+            <span class="pill tool">Google Docs</span>
+            <span class="pill out">→ Newsletter + concept list</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Pulls in</span><span class="dv">The week's Meta performance data plus the full client profile (offer, audience, brand direction). The client's own settings decide the volume: how many iterations to run on each winner, and how many fresh video and static concepts to add. The count is kept deliberately small because these ideas are published in the client's newsletter for the team to read, so we avoid overwhelm.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">A plain-English performance newsletter written into the client's Google Doc, plus a structured <b>concept list</b>. Every concept carries its angle, target audience, format, core message, starter hook ideas, and a reference ad link, ready to feed the script writer.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="connector"></div>
+
+      <div class="step s3">
+        <div class="num">3</div>
+        <div class="body">
+          <h3>Write Scripts &amp; Briefs</h3>
+          <div class="what">AI turns each concept into a full creative brief — hooks, script, call-to-action, reference ad — and saves it as a polished Google Doc in the client's folder.</div>
+          <div class="io">
+            <span class="pill tool">Claude AI</span>
+            <span class="pill tool">Google Docs</span>
+            <span class="pill out">→ Ready-to-shoot briefs</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Context fed</span><span class="dv">Each concept's angle, audience, and format, the <b>winning ad's own copy pulled directly from the live Meta ad</b> (which custom prompts then iterate on, building block by building block), plus the client's offer, promise, pain points, and proof points, the <b>real customer language from their sales call transcripts</b>, any team-supplied angles, and brand guardrails (prohibited words, do's and don'ts, differentiation).</span></div>
+            <div class="drow"><span class="dk">Prompt</span><span class="dv">Claude is briefed as a direct-response copywriter and told to mine the transcripts for genuine objections and phrasing. Strict style rules apply: short punchy lines, no generic AI filler, no em dashes, and never a website URL (these are Meta ads, so CTAs say "tap the button below"). Runs on Claude Sonnet 4.6.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">Per concept: <b>4 scroll-stopping hooks, 1 shared body, and 1 CTA</b>, written into a polished brief in the client's folder.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="connector"></div>
+
+      <div class="step s4">
+        <div class="num">4</div>
+        <div class="body">
+          <h3>Create Tasks &amp; Drive Assets</h3>
+          <div class="what">Each brief becomes a fully-tagged ClickUp task in the current sprint with creative type, format, awareness stage, assignee, due dates, and a link to the brief. Matching folders and documents are created in Google Drive at the same time, so everything is organized and ready for the team to execute.</div>
+          <div class="io">
+            <span class="pill tool">ClickUp</span>
+            <span class="pill tool">Google Drive</span>
+            <span class="pill out">→ Sprint-ready tasks + Drive folders</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Pulls in</span><span class="dv">The generated scripts and each concept's metadata, plus the client's brand requirements, B-roll and asset folder links, landing page, and reference ad.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">For every concept: a sprint-named folder and a "VE Brief" Google Doc in the client's Creatives folder (filled with deliverables, brand notes, and the full script), plus a tagged <b>ClickUp task</b> ("Client | Type | Category | Angle") in the current sprint, set to backlog and linked back to the brief.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="connector"></div>
+
+      <div class="step s5">
+        <div class="num">5</div>
+        <div class="body">
+          <h3>Human in the Loop</h3>
+          <div class="what">A person reviews the published tasks, then selects and edits the briefs worth producing and assigns them to an editor. The AI does the heavy lifting; a human keeps the quality bar and decides what goes into production.</div>
+          <div class="io">
+            <span class="pill tool">ClickUp</span>
+            <span class="pill out">→ Approved briefs assigned to editors</span>
+          </div>
+          <div class="detail">
+            <div class="drow"><span class="dk">Reviews</span><span class="dv">The full set of published ClickUp tasks and their linked briefs from Stage 4, weighed against the week's strategy and the team's quality bar.</span></div>
+            <div class="drow"><span class="dk alt">Produces</span><span class="dv">A curated, edited shortlist of briefs assigned to the right editor and moved into production. Anything that does not meet the bar is refined or held back.</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Why It Matters For The Agency</h2>
+    <div class="grid">
+      <div class="vcard">
+        <div class="ic">⚡</div>
+        <h4>Speed at scale</h4>
+        <p>A full week of creative planning across all clients runs in minutes, not days. One operator replaces hours of manual reporting and brief-writing.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🎯</div>
+        <h4>Decisions driven by data</h4>
+        <p>Every brief is rooted in what actually performed last week — not gut feel. We iterate on winners and retire losers automatically.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🧩</div>
+        <h4>Consistent quality</h4>
+        <p>Every brief follows the same proven structure and taxonomy, so the creative team gets clear, complete direction every single time.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">📈</div>
+        <h4>Margin &amp; capacity</h4>
+        <p>At ~$2 of AI cost per cycle, we add creative-strategy capacity without adding headcount — freeing strategists for high-value work.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Before vs. After</h2>
+    <div class="ba">
+      <div class="col before">
+        <h4>The old way (manual)</h4>
+        <ul>
+          <li>Pull each client's numbers by hand</li>
+          <li>Eyeball which ads won</li>
+          <li>Write newsletters one by one</li>
+          <li>Draft briefs &amp; scripts from scratch</li>
+          <li>Build and tag every ClickUp task manually</li>
+          <li>Hours per client, every week</li>
+        </ul>
+      </div>
+      <div class="col after">
+        <h4>The new way (Creative OS)</h4>
+        <ul>
+          <li>Performance pulled automatically</li>
+          <li>Winners detected by the system</li>
+          <li>Newsletters written by AI into Docs</li>
+          <li>Briefs &amp; scripts generated instantly</li>
+          <li>Tasks created and tagged automatically</li>
+          <li>~10 minutes of review for all clients</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How It Runs</h2>
+    <div class="grid">
+      <div class="vcard">
+        <div class="ic">🗓️</div>
+        <h4>Weekly, on schedule</h4>
+        <p>Set to run automatically every Monday morning via n8n, or triggered on demand by a single click of a form.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">👀</div>
+        <h4>Human-in-the-loop</h4>
+        <p>An operator reviews each stage's output before it moves on — the AI does the heavy lifting, a person keeps the quality bar.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🔌</div>
+        <h4>Built on tools we already use</h4>
+        <p>Meta, Google Drive, ClickUp, and Claude AI — orchestrated by n8n. Nothing new for the team to learn.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Resources &amp; Access</h2>
+    <div class="grid">
+      <div class="vcard">
+        <div class="ic">💻</div>
+        <h4>GitHub Repository</h4>
+        <p>The full Creative OS codebase, n8n workflow exports, and setup documentation live here.</p>
+        <a class="link" href="https://github.com/espii-px/creative-os" target="_blank" rel="noopener">Open repository →</a>
+        <span class="url">github.com/espii-px/creative-os</span>
+      </div>
+      <div class="vcard">
+        <div class="ic">🖥️</div>
+        <h4>Self-Hosted VPS (n8n)</h4>
+        <p>PX runs its own Hostinger server hosting the n8n instance that orchestrates every pipeline run. Fully self-hosted and under our control.</p>
+        <span class="intnote">🔒 Internal access only — VPS panel link shared privately with the team.</span>
+      </div>
+      <div class="vcard">
+        <div class="ic">🚀</div>
+        <h4>Run the System</h4>
+        <p>Trigger the full pipeline on demand with one click, for every client at once or a single client. It also runs automatically every Monday morning for all clients.</p>
+        <span class="intnote">🔒 Internal access only — run-form link shared privately with the team.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Time Saved — The Headline Number</h2>
+    <div class="savings">
+      <table class="savetable">
+        <thead>
+          <tr><th>Stage</th><th>Saved per client / wk</th><th class="r">Across all clients / wk*</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>0</b> · Sync clients</td><td>~5 min</td><td class="r">~1 hr</td></tr>
+          <tr><td><b>1</b> · Pull performance data</td><td>~30 min</td><td class="r">~6 hrs</td></tr>
+          <tr><td><b>2</b> · Newsletter + concepts</td><td>~1 hr</td><td class="r">~12 hrs</td></tr>
+          <tr><td><b>3</b> · Scripts + briefs</td><td>~90 min</td><td class="r">~18 hrs</td></tr>
+          <tr><td><b>4</b> · ClickUp tasks + Drive assets</td><td>~45 min</td><td class="r">~9 hrs</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td><b>Total</b></td><td>~3.8 hrs / client</td><td class="r"><b>~46 hrs</b></td></tr>
+        </tfoot>
+      </table>
+      <div class="bignum">
+        <div class="bn-item"><div class="bn">~3.8 hrs</div><div class="bn-l">saved per client / week</div></div>
+        <div class="bn-item"><div class="bn">~15 hrs</div><div class="bn-l">saved per client / month</div></div>
+        <div class="bn-item"><div class="bn">~10 min</div><div class="bn-l">operator review per run</div></div>
+      </div>
+    </div>
+    <p class="note">* Per-client estimates based on conservative manual-time benchmarks. Across ~12 active clients, that adds up to roughly 45+ hours saved every week, replaced by ~10 minutes of human review per run.</p>
+  </section>
+
+  <section>
+    <h2>What's Next — On The Roadmap</h2>
+    <div class="grid">
+      <div class="vcard">
+        <div class="ic">🧾</div>
+        <h4>Transcript digest agent</h4>
+        <p>A dedicated agent pre-analyzes each client's sales call transcripts and drops a clean summary file into Drive, so Creative OS reads the digest instead of parsing full calls on every run.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🛰️</div>
+        <h4>Richer dynamic inputs</h4>
+        <p>Reddit social listening, lead-form submissions, and competitor research layered in after the client research phase, then refreshed every month to keep the intelligence current.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">📚</div>
+        <h4>Winning-template library</h4>
+        <p>Our proven ad templates exported from ClickUp into a reference file the system reads, giving the script writer more battle-tested structures to build from.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🏷️</div>
+        <h4>Auto-tracked winners</h4>
+        <p>The system logs winning angles and ideas automatically into the <b>Angles &amp; Insights</b> record. For now, winners are marked in the ad naming so we keep a clear trail.</p>
+      </div>
+      <div class="vcard">
+        <div class="ic">🎬</div>
+        <h4>Explicit execution formats</h4>
+        <span class="soon">Not wired in yet</span>
+        <p>A defined set of winning formats for the AI to direct against, rolled out after more testing and team training:</p>
+        <ul class="fmt">
+          <li>Static ads</li>
+          <li>UGC-style ads</li>
+          <li>Founder-led ads</li>
+          <li>Actor-generated content</li>
+          <li>AI ambassador ads</li>
+          <li>Testimonial ads</li>
+          <li>Winner variations</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="tag">PX Creative OS</span> — automated weekly creative intelligence.<br>
+    Meta → AI Newsletter → AI Briefs → ClickUp. Reviewed by a human at every step.</p>
+  </footer>
+
+</div>
+</body>
+</html>
